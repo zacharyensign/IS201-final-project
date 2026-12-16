@@ -20,7 +20,7 @@ h2 {
     margin-bottom: 15px;
 }
 
-div {
+div:not(.tableauPlaceholder) {
     background-color: white;
     padding: 25px;
     margin: 25px auto;
