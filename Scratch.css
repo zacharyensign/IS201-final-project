@@ -20,10 +20,7 @@ h2 {
     margin-bottom: 15px;
 }
 
-body > div#about,
-body > div#fitness,
-body > div#running,
-body > div#triathlon {
+body > div:not(.tableauPlaceholder) {
     background-color: white;
     padding: 25px;
     margin: 25px auto;
