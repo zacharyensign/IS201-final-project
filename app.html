@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitness Goal Tracker</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f1f6fa;
+            color: #243447;
+            margin: 0;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        header {
+            background-color: #17324d;
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            margin-top: 0;
+        }
+
+        header p {
+            line-height: 1.6;
+            color: #dceaf5;
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat {
+            flex: 1;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #d6e2eb;
+        }
+
+        .stat h2 {
+            color: #2878a8;
+            font-size: 30px;
+            margin: 0;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 1px solid #d6e2eb;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 6px;
+            border: 1px solid #ccd8e2;
+            border-radius: 7px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: #2878a8;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background-color: #1d628a;
+        }
+
+        .goal {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #d6e2eb;
+        }
+
+        .goal h3 {
+            color: #17324d;
+        }
+
+        .progress {
+            background: #e5edf3;
+            height: 15px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-bar {
+            background: #23845b;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .delete {
+            background: #a33b3b;
+        }
+
+        .delete:hover {
+            background: #842d2d;
+        }
+
+        .completed {
+            color: #23845b;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .stats {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>Fitness Goal Tracker</h1>
+        <p>Set goals, track your workouts, and keep making progress.
+        Small steps lead to big results!</p>
+    </header>
+
+    <div class="stats">
+        <div class="stat">
+            <h2 id="totalGoals">0</h2>
+            <p>Fitness Goals</p>
+        </div>
+
+        <div class="stat">
+            <h2 id="totalWorkouts">0</h2>
+            <p>Workouts Completed</p>
+        </div>
+
+        <div class="stat">
+            <h2 id="completedGoals">0</h2>
+            <p>Goals Reached</p>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Create a Fitness Goal</h2>
+
+        <form id="goalForm">
+
+            <label for="goalName">Goal Name</label>
+            <input type="text" id="goalName"
+                   placeholder="Example: Run 3 times this week"
+                   required>
+
+            <label for="activity">Activity</label>
+            <select id="activity">
+                <option>Running</option>
+                <option>Swimming</option>
+                <option>Cycling</option>
+                <option>Hiking</option>
+                <option>Strength Training</option>
+                <option>Other</option>
+            </select>
+
+            <label for="target">Target Number of Workouts</label>
+            <input type="number" id="target" min="1" value="3" required>
+
+            <button type="submit">Add Goal</button>
+
+        </form>
+    </div>
+
+    <h2>Your Fitness Goals</h2>
+
+    <div id="goalList">
+        <p>Create your first goal above to start tracking your progress!</p>
+    </div>
+
+</div>
+
+<script>
+    let goals = [];
+    let nextId = 1;
+
+    const form = document.getElementById("goalForm");
+
+    form.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const name = document.getElementById("goalName").value.trim();
+        const activity = document.getElementById("activity").value;
+        const target = Number(document.getElementById("target").value);
+
+        if (name === "" || target < 1 || !Number.isInteger(target)) {
+            alert("Please enter a goal and a valid workout target.");
+            return;
+        }
+
+        goals.push({
+            id: nextId++,
+            name: name,
+            activity: activity,
+            target: target,
+            progress: 0
+        });
+
+        form.reset();
+        document.getElementById("target").value = 3;
+
+        updatePage();
+    });
+
+    function logWorkout(id) {
+        const goal = goals.find(function(item) {
+            return item.id === id;
+        });
+
+        if (goal && goal.progress < goal.target) {
+            goal.progress++;
+            updatePage();
+        }
+    }
+
+    function deleteGoal(id) {
+        goals = goals.filter(function(item) {
+            return item.id !== id;
+        });
+
+        updatePage();
+    }
+
+    function updatePage() {
+        const workoutTotal = goals.reduce(function(total, goal) {
+            return total + goal.progress;
+        }, 0);
+
+        const completedTotal = goals.filter(function(goal) {
+            return goal.progress >= goal.target;
+        }).length;
+
+        document.getElementById("totalGoals").textContent = goals.length;
+        document.getElementById("totalWorkouts").textContent = workoutTotal;
+        document.getElementById("completedGoals").textContent = completedTotal;
+
+        const list = document.getElementById("goalList");
+
+        if (goals.length === 0) {
+            list.innerHTML = "<p>Create your first goal above to start tracking your progress!</p>";
+            return;
+        }
+
+        list.innerHTML = "";
+
+        goals.forEach(function(goal) {
+            const percentage = Math.min(
+                100,
+                Math.round((goal.progress / goal.target) * 100)
+            );
+
+            const isComplete = goal.progress >= goal.target;
+
+            const card = document.createElement("div");
+            card.className = "goal";
+
+            const title = document.createElement("h3");
+            title.textContent = goal.name;
+
+            const activity = document.createElement("p");
+            activity.textContent = "Activity: " + goal.activity;
+
+            const progressText = document.createElement("p");
+            progressText.textContent =
+                "Workouts: " + goal.progress + " / " + goal.target;
+
+            const progress = document.createElement("div");
+            progress.className = "progress";
+
+            const bar = document.createElement("div");
+            bar.className = "progress-bar";
+            bar.style.width = percentage + "%";
+
+            progress.appendChild(bar);
+
+            const status = document.createElement("p");
+
+            if (isComplete) {
+                status.textContent = "Goal completed! Great work!";
+                status.className = "completed";
+            } else {
+                status.textContent = percentage + "% complete";
+            }
+
+            const logButton = document.createElement("button");
+            logButton.textContent = "Log Workout";
+            logButton.disabled = isComplete;
+            logButton.addEventListener("click", function() {
+                logWorkout(goal.id);
+            });
+
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "Delete Goal";
+            deleteButton.className = "delete";
+            deleteButton.addEventListener("click", function() {
+                deleteGoal(goal.id);
+            });
+
+            card.appendChild(title);
+            card.appendChild(activity);
+            card.appendChild(progressText);
+            card.appendChild(progress);
+            card.appendChild(status);
+            card.appendChild(logButton);
+            card.appendChild(deleteButton);
+
+            list.appendChild(card);
+        });
+    }
+</script>
+
+</body>
+</html>
